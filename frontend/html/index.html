@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Giftory helps you find the right gift by recipient, occasion and budget.">
+  <title>Giftory | Find the Right Gift</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,600&family=Lato:wght@400;700&family=Playfair+Display:wght@500;600&display=swap"
+    rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="../images/favicon.svg">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/home.css">
+</head>
+
+<body>
+  <div class="announcement">
+    <p>Find the right gift in a few clicks</p>
+  </div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="logo">Gift<span>ory</span></a>
+      <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+        <ul class="nav-links">
+          <li><a href="index.html" class="active">Home</a></li>
+          <li><a href="gifts.html">Gifts</a></li>
+          <li><a href="gift-finder.html">Gift Finder</a></li>
+        </ul>
+      </nav>
+      <div class="header-actions">
+        <a href="gifts.html" class="icon-link" aria-label="Search gifts">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+        </a>
+        <a href="wishlist.html" class="icon-link" aria-label="Wishlist">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+          </svg>
+        </a>
+        <a href="login.html" class="icon-link" aria-label="Account">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+            <circle cx="12" cy="7" r="4" />
+          </svg>
+        </a>
+        <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Toggle menu">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+    <section class="hero">
+      <div class="container hero-inner">
+        <div class="hero-text">
+          <p class="eyebrow">The gift boutique</p>
+          <h1>Gifts chosen with <em>love</em>, found in minutes</h1>
+          <p class="hero-lead">Tell us the occasion, your budget and who it's for. Giftory shows you thoughtful ideas
+            that fit.</p>
+          <div class="hero-actions">
+            <a href="gift-finder.html" class="btn">Take the Gift Finder quiz</a>
+            <a href="gifts.html" class="btn btn-outline">Browse all gifts</a>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <svg class="floral" viewBox="0 0 80 100" aria-hidden="true">
+            <path d="M40 98V42" />
+            <path d="M40 70C28 68 20 60 18 50 30 50 38 58 40 70Z" />
+            <path d="M40 58C52 56 60 48 62 38 50 38 42 46 40 58Z" />
+            <circle cx="40" cy="30" r="6" />
+            <path d="M40 24c-6-10-2-18 0-20 2 2 6 10 0 20z" />
+            <path d="M34 30c-10-2-16-8-16-12 4-2 14 0 16 12z" />
+            <path d="M46 30c10-2 16-8 16-12-4-2-14 0-16 12z" />
+            <path d="M36 35c-8 6-12 12-10 18 6-1 12-6 10-18z" />
+            <path d="M44 35c8 6 12 12 10 18-6-1-12-6-10-18z" />
+          </svg>
+          <img class="hero-img hero-img-main" src="../images/gift-1.jpg" alt="">
+          <img class="hero-img hero-img-small" src="../images/gift-2.jpg" alt="Peach Rose Bouquet">
+        </div>
+      </div>
+    </section>
+
+    <section class="finder-strip" aria-label="Find a gift">
+      <div class="container">
+        <form class="finder-form" id="finder-form" action="gifts.html" method="get">
+          <div class="form-field">
+            <label for="recipient">Who is it for?</label>
+            <select id="recipient" name="recipient">
+              <option value="">Anyone</option>
+              <option value="her">Her</option>
+              <option value="him">Him</option>
+              <option value="mother">Mother</option>
+              <option value="father">Father</option>
+              <option value="kids">Kids</option>
+              <option value="friend">Friend</option>
+            </select>
+            <span class="error" id="recipient-error"></span>
+          </div>
+          <div class="form-field">
+            <label for="occasion">Occasion</label>
+            <select id="occasion" name="occasion">
+              <option value="">Any occasion</option>
+              <option value="birthday">Birthday</option>
+              <option value="anniversary">Anniversary</option>
+              <option value="graduation">Graduation</option>
+              <option value="wedding">Wedding</option>
+              <option value="thank-you">Thank you</option>
+            </select>
+            <span class="error" id="occasion-error"></span>
+          </div>
+          <div class="form-field">
+            <label for="budget">Budget</label>
+            <select id="budget" name="budget">
+              <option value="">Any budget</option>
+              <option value="0-500">Up to 500 EGP</option>
+              <option value="500-1000">500 - 1,000 EGP</option>
+              <option value="1000-2000">1,000 - 2,000 EGP</option>
+              <option value="2000-up">Over 2,000 EGP</option>
+            </select>
+            <span class="error" id="budget-error"></span>
+          </div>
+          <button type="submit" class="btn">Show me gifts</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="section" id="featured">
+      <div class="container">
+        <header class="section-head">
+          <div>
+            <p class="eyebrow">Featured</p>
+            <h2>Gifts people love</h2>
+          </div>
+          <a href="gifts.html" class="link-more">View all gifts</a>
+        </header>
+        <div class="gift-grid" id="featured-gifts">
+          <article class="gift-card">
+            <div class="gift-card-media">
+              <img src="../images/gift-1.jpg" alt="Kraft Gift Box" loading="lazy">
+              <button type="button" class="wishlist-btn" aria-label="Add to wishlist">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                </svg>
+              </button>
+            </div>
+            <div class="gift-card-body">
+              <span class="gift-tag">Birthday</span>
+              <h3>Kraft Gift Box</h3>
+              <p class="gift-price">750 EGP</p>
+              <a href="gift-details.html" class="btn btn-outline btn-sm">View details</a>
+            </div>
+          </article>
+          <article class="gift-card">
+            <div class="gift-card-media">
+              <img src="../images/gift-2.jpg" alt="Peach Rose Bouquet" loading="lazy">
+              <button type="button" class="wishlist-btn" aria-label="Add to wishlist">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                </svg>
+              </button>
+            </div>
+            <div class="gift-card-body">
+              <span class="gift-tag">Anniversary</span>
+              <h3>Peach Rose Bouquet</h3>
+              <p class="gift-price">1,200 EGP</p>
+              <a href="gift-details.html" class="btn btn-outline btn-sm">View details</a>
+            </div>
+          </article>
+          <article class="gift-card">
+            <div class="gift-card-media">
+              <img src="../images/gift-3.jpg" alt="Heart Candle Trio" loading="lazy">
+              <button type="button" class="wishlist-btn" aria-label="Add to wishlist">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                </svg>
+              </button>
+            </div>
+            <div class="gift-card-body">
+              <span class="gift-tag">Graduation</span>
+              <h3>Heart Candle Trio</h3>
+              <p class="gift-price">450 EGP</p>
+              <a href="gift-details.html" class="btn btn-outline btn-sm">View details</a>
+            </div>
+          </article>
+          <article class="gift-card">
+            <div class="gift-card-media">
+              <img src="../images/gift-4.jpg" alt="Luxury Gift Hamper" loading="lazy">
+              <button type="button" class="wishlist-btn" aria-label="Add to wishlist">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                </svg>
+              </button>
+            </div>
+            <div class="gift-card-body">
+              <span class="gift-tag">Thank you</span>
+              <h3>Luxury Gift Hamper</h3>
+              <p class="gift-price">300 EGP</p>
+              <a href="gift-details.html" class="btn btn-outline btn-sm">View details</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-beige" id="recipients">
+      <div class="container">
+        <header class="section-head section-head-center">
+          <p class="eyebrow">Shop by recipient</p>
+          <h2>Who are you shopping for?</h2>
+        </header>
+        <div class="recipient-grid">
+          <a href="gifts.html?recipient=her" class="recipient-tile">
+            <div>
+              <h3>For Her</h3><span>Thoughtful and elegant</span>
+            </div>
+          </a>
+          <a href="gifts.html?recipient=him" class="recipient-tile">
+            <div>
+              <h3>For Him</h3><span>Useful and stylish</span>
+            </div>
+          </a>
+          <a href="gifts.html?recipient=mother" class="recipient-tile">
+            <div>
+              <h3>For Mom</h3><span>Show how much she matters</span>
+            </div>
+          </a>
+          <a href="gifts.html?recipient=father" class="recipient-tile">
+            <div>
+              <h3>For Dad</h3><span>Gifts he will keep</span>
+            </div>
+          </a>
+          <a href="gifts.html?recipient=kids" class="recipient-tile">
+            <div>
+              <h3>For Kids</h3><span>Fun and safe</span>
+            </div>
+          </a>
+          <a href="gifts.html?recipient=friend" class="recipient-tile">
+            <div>
+              <h3>For Friends</h3><span>Small gifts, big smiles</span>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="how-it-works">
+      <div class="container">
+        <header class="section-head section-head-center">
+          <p class="eyebrow">How it works</p>
+          <h2>Three simple steps</h2>
+        </header>
+        <div class="steps-grid">
+          <article class="step">
+            <span class="step-number">1</span>
+            <h3>Tell us about them</h3>
+            <p>Pick the occasion, your budget and what they enjoy.</p>
+          </article>
+          <article class="step">
+            <span class="step-number">2</span>
+            <h3>Get recommendations</h3>
+            <p>We match your answers with our gift collection.</p>
+          </article>
+          <article class="step">
+            <span class="step-number">3</span>
+            <h3>Save your favorites</h3>
+            <p>Add gifts to your wishlist and decide later.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="newsletter">
+      <div class="container">
+        <h2>Get new gift ideas by email</h2>
+        <p>One short email when we add something special. No spam.</p>
+        <form class="newsletter-form" id="newsletter-form" method="post" action="#">
+          <p class="form-message" id="newsletter-message" role="status"></p>
+          <label for="newsletter-email" class="sr-only">Email address</label>
+          <input type="email" id="newsletter-email" name="email" placeholder="you@example.com">
+          <button type="submit" class="btn">Subscribe</button>
+          <span class="error" id="newsletter-email-error"></span>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="index.html" class="logo">Gift<span>ory</span></a>
+          <p class="footer-about">A simple way to find the right gift for the people you care about.</p>
+          <div class="footer-social">
+            <a href="#">Instagram</a>
+            <a href="#">Facebook</a>
+            <a href="#">Pinterest</a>
+          </div>
+        </div>
+        <div>
+          <h2 class="footer-title">Explore</h2>
+          <ul>
+            <li><a href="gifts.html">Gifts</a></li>
+            <li><a href="gift-finder.html">Gift Finder</a></li>
+            <li><a href="wishlist.html">Wishlist</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer-title">Account</h2>
+          <ul>
+            <li><a href="login.html">Login</a></li>
+            <li><a href="register.html">Register</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="footer-title">Contact</h2>
+          <ul>
+            <li><a href="mailto:contact@giftory.com">contact@giftory.com</a></li>
+            <li>Cairo, Egypt</li>
+          </ul>
+        </div>
+      </div>
+      <p class="footer-bottom">&copy; 2026 Giftory. All rights reserved.</p>
+    </div>
+  </footer>
+  <script src="../js/main.js"></script>
+  <script src="../js/home.js"></script>
+</body>
+
+</html>
