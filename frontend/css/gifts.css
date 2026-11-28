@@ -1,0 +1,34 @@
+.page-gifts .gifts-toolbar {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr auto;
+  gap: 16px;
+  align-items: end;
+  margin-bottom: 24px;
+}
+
+.page-gifts .gifts-count {
+  margin-bottom: 16px;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.page-gifts .wishlist-btn.is-active {
+  background: var(--pink);
+  color: var(--berry);
+}
+
+.page-gifts .wishlist-btn.is-active svg {
+  fill: var(--berry);
+}
+
+@media (max-width: 960px) {
+  .page-gifts .gifts-toolbar {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .page-gifts .gifts-toolbar {
+    grid-template-columns: 1fr;
+  }
+}
