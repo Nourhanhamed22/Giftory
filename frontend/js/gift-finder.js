@@ -1,31 +1,36 @@
 (() => {
-  const RESULTS_PAGE = "gifts.html";
-
+  const RESULTS_PAGE = "results.html";
   const questions = [
-    { key: "recipient", title: "Who is it for?", options: [
-      { label: "Anyone", value: "" },
-      { label: "Her", value: "her" },
-      { label: "Him", value: "him" },
-      { label: "Mother", value: "mother" },
-      { label: "Father", value: "father" },
-      { label: "Kids", value: "kids" },
-      { label: "Friend", value: "friend" }
-    ] },
-    { key: "occasion", title: "What is the occasion?", options: [
-      { label: "Any occasion", value: "" },
-      { label: "Birthday", value: "birthday" },
-      { label: "Anniversary", value: "anniversary" },
-      { label: "Graduation", value: "graduation" },
-      { label: "Wedding", value: "wedding" },
-      { label: "Thank you", value: "thank-you" }
-    ] },
-    { key: "budget", title: "What is your budget?", options: [
-      { label: "Any budget", value: "" },
-      { label: "Up to 500 EGP", value: "0-500" },
-      { label: "500 - 1,000 EGP", value: "500-1000" },
-      { label: "1,000 - 2,000 EGP", value: "1000-2000" },
-      { label: "Over 2,000 EGP", value: "2000-up" }
-    ] }
+    {
+      key: "recipient", title: "Who is it for?", options: [
+        { label: "Anyone", value: "" },
+        { label: "Her", value: "her" },
+        { label: "Him", value: "him" },
+        { label: "Mother", value: "mother" },
+        { label: "Father", value: "father" },
+        { label: "Kids", value: "kids" },
+        { label: "Friend", value: "friend" }
+      ]
+    },
+    {
+      key: "occasion", title: "What is the occasion?", options: [
+        { label: "Any occasion", value: "" },
+        { label: "Birthday", value: "birthday" },
+        { label: "Anniversary", value: "anniversary" },
+        { label: "Graduation", value: "graduation" },
+        { label: "Wedding", value: "wedding" },
+        { label: "Thank you", value: "thank-you" }
+      ]
+    },
+    {
+      key: "budget", title: "What is your budget?", options: [
+        { label: "Any budget", value: "" },
+        { label: "Up to 500 EGP", value: "0-500" },
+        { label: "500 - 1,000 EGP", value: "500-1000" },
+        { label: "1,000 - 2,000 EGP", value: "1000-2000" },
+        { label: "Over 2,000 EGP", value: "2000-up" }
+      ]
+    }
   ];
 
   const answers = {};
