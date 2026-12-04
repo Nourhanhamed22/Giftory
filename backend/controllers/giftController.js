@@ -1,0 +1,56 @@
+const Gift = require('../models/Gift');
+
+const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+const parseBudget = (value) => {
+  const [min, max] = value.split('-');
+  return { min: Number(min), max: max === 'up' ? null : Number(max) };
+};
+
+const getGifts = async (req, res) => {
+  try {
+    const { recipient, occasion, budget, search } = req.query;
+    const filter = {};
+
+    if (recipient) filter.recipients = recipient;
+    if (occasion) filter.occasions = occasion;
+
+    if (budget) {
+      const { min, max } = parseBudget(budget);
+      if (Number.isNaN(min) || Number.isNaN(max)) {
+        return res.status(400).json({ message: 'Invalid budget value' });
+      }
+      filter.price = max === null ? { $gte: min } : { $gte: min, $lte: max };
+    }
+
+    if (search) {
+      const pattern = new RegExp(escapeRegex(search), 'i');
+      filter.$or = [{ name: pattern }, { description: pattern }];
+    }
+
+    const gifts = await Gift.find(filter).sort({ id: 1 });
+    res.status(200).json({ count: gifts.length, data: gifts });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error while loading gifts' });
+  }
+};
+
+const getGiftById = async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    if (Number.isNaN(id)) {
+      return res.status(400).json({ message: 'Invalid gift id' });
+    }
+
+    const gift = await Gift.findOne({ id });
+    if (!gift) {
+      return res.status(404).json({ message: 'Gift not found' });
+    }
+
+    res.status(200).json({ data: gift });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error while loading the gift' });
+  }
+};
+
+module.exports = { getGifts, getGiftById };
