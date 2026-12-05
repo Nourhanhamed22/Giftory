@@ -11,8 +11,7 @@ require("dotenv").config({ path: path.join(__dirname, ".env") });
 require("dotenv").config();
 
 const Gift = require("./models/Gift");
-const gifts = require("./data/gifts");
-
+const gifts = require("./gifts");
 // Use the same variable name the server uses. MONGO_URI and MONGODB_URI are both accepted.
 const uri = process.env.MONGO_URI || process.env.MONGODB_URI;
 
