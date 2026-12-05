@@ -3,7 +3,13 @@ const Gift = require('../models/Gift');
 const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 const parseBudget = (value) => {
-  const [min, max] = value.split('-');
+  const parts = value.split('-');
+
+  if (parts.length !== 2 || parts.some((part) => part.trim() === '')) {
+    return { min: NaN, max: NaN };
+  }
+
+  const [min, max] = parts;
   return { min: Number(min), max: max === 'up' ? null : Number(max) };
 };
 
@@ -17,10 +23,18 @@ const getGifts = async (req, res) => {
 
     if (budget) {
       const { min, max } = parseBudget(budget);
-      if (Number.isNaN(min) || Number.isNaN(max)) {
+
+      if (
+        !Number.isFinite(min) ||
+        min < 0 ||
+        (max !== null && (!Number.isFinite(max) || max < 0 || min > max))
+      ) {
         return res.status(400).json({ message: 'Invalid budget value' });
       }
-      filter.price = max === null ? { $gte: min } : { $gte: min, $lte: max };
+
+      filter.price = max === null
+        ? { $gte: min }
+        : { $gte: min, $lte: max };
     }
 
     if (search) {
@@ -38,10 +52,9 @@ const getGifts = async (req, res) => {
 const getGiftById = async (req, res) => {
   try {
     const id = Number(req.params.id);
-    if (Number.isNaN(id)) {
+    if (!Number.isInteger(id) || id <= 0) {
       return res.status(400).json({ message: 'Invalid gift id' });
     }
-
     const gift = await Gift.findOne({ id });
     if (!gift) {
       return res.status(404).json({ message: 'Gift not found' });
