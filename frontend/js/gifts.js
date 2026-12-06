@@ -1,4 +1,5 @@
 (() => {
+  const API_URL = "http://localhost:5000/api/v1";
   const WISHLIST_KEY = "wishlist";
   const form = document.getElementById("gifts-toolbar");
   const grid = document.getElementById("gifts-grid");
@@ -74,7 +75,12 @@
     budgetSelect.value = params.get("budget") || "";
   };
 
-  const loadGifts = async () => GIFTS_DATA;
+  const loadGifts = async () => {
+    const response = await fetch(`${API_URL}/gifts`);
+    if (!response.ok) throw new Error("Request failed");
+    const result = await response.json();
+    return result.data;
+  };
 
   const init = async () => {
     showState("Loading gifts...", false);
@@ -83,7 +89,7 @@
       fillFromQuery();
       applyFilters();
     } catch (error) {
-      showState(error.message || "Something went wrong", true);
+      showState("Could not load gifts. Please try again.", true);
     }
   };
 
