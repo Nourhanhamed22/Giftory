@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:5000/api";
+const API_URL = "http://localhost:5000/api/v1";
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const loginForm = document.getElementById("login-form");
@@ -126,10 +126,13 @@ if (loginForm) {
       return;
     }
 
-    setLoading(button, true, "Log in", "Logging in...");
-
+    setLoading(button, true, "Login", "Logging in...");
     try {
-      await sendRequest("/auth/login", { email, password });
+      const data = await sendRequest("/auth/login", { email, password });
+
+      localStorage.setItem("token", data.token);
+      localStorage.setItem("user", JSON.stringify(data.user));
+
       showMessage(message, "Welcome back! Redirecting...", "success");
       setTimeout(() => {
         window.location.href = "index.html";
@@ -137,7 +140,7 @@ if (loginForm) {
     } catch (error) {
       showMessage(message, getErrorText(error), "failure");
     } finally {
-      setLoading(button, false, "Log in", "Logging in...");
+      setLoading(button, false, "Login", "Logging in...");
     }
   });
 }

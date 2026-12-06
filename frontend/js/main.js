@@ -7,3 +7,17 @@ if (navToggle && mainNav) {
     navToggle.setAttribute("aria-expanded", String(isOpen));
   });
 }
+const accountLink = document.querySelector('.icon-link[aria-label="Account"]');
+
+if (accountLink && localStorage.getItem("token")) {
+  accountLink.setAttribute("aria-label", "Logout");
+  accountLink.setAttribute("href", "#");
+  accountLink.classList.add("logout-link");
+  accountLink.setAttribute("title", "Logout");
+  accountLink.addEventListener("click", (event) => {
+    event.preventDefault();
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    window.location.href = "index.html";
+  });
+}
