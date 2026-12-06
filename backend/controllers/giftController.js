@@ -15,8 +15,9 @@ const parseBudget = (value) => {
 
 const getGifts = async (req, res) => {
   try {
-    const { recipient, occasion, budget, search } = req.query;
+    const { recipient, occasion, budget, search, featured } = req.query;
     const filter = {};
+    if (featured === 'true') filter.featured = true;
 
     if (recipient) filter.recipients = recipient;
     if (occasion) filter.occasions = occasion;
