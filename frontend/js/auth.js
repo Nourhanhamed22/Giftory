@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:5000/api/v1";
+const API_URL = window.GIFTORY_CONFIG.API_BASE_URL;
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const loginForm = document.getElementById("login-form");

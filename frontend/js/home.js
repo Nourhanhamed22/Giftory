@@ -61,7 +61,7 @@ const loadFeaturedGifts = async () => {
 
   try {
     const response = await fetch(
-      "http://localhost:5000/api/v1/gifts?featured=true"
+      `${window.GIFTORY_CONFIG.API_BASE_URL}/gifts?featured=true`
     );
 
     if (!response.ok) {
