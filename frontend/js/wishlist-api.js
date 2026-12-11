@@ -2,8 +2,7 @@
 // Every call sends the JWT stored in localStorage ("token").
 // Exposes one global object: WishlistAPI.
 (() => {
-    const WISHLIST_URL = "http://localhost:5000/api/v1/wishlist";
-
+    const WISHLIST_URL = `${window.GIFTORY_CONFIG.API_BASE_URL}/wishlist`;
     const getToken = () => localStorage.getItem("token");
     const isLoggedIn = () => Boolean(getToken());
 
