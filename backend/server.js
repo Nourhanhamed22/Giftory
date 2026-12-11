@@ -5,6 +5,7 @@ const cors = require("cors");
 const connectDB = require("./config/db");
 const giftRoutes = require("./routes/giftRoutes");
 const authRoutes = require("./routes/authRoutes");
+const wishlistRoutes = require("./routes/wishlistRoutes");
 const protect = require("./middleware/authMiddleware");
 
 const app = express();
@@ -25,6 +26,7 @@ app.get("/api/v1/auth/profile", protect, (req, res) => {
 
 app.use("/api/v1/gifts", giftRoutes);
 app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/wishlist", wishlistRoutes);
 
 connectDB()
     .then(() => {
