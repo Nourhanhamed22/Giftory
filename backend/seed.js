@@ -12,6 +12,8 @@ require("dotenv").config();
 
 const Gift = require("./models/Gift");
 const gifts = require("./gifts");
+const Category = require("./models/Category");
+const Review = require("./models/Review");
 // Use the same variable name the server uses. MONGO_URI and MONGODB_URI are both accepted.
 const uri = process.env.MONGO_URI || process.env.MONGODB_URI;
 
@@ -23,11 +25,21 @@ async function seed() {
   await mongoose.connect(uri);
   console.log("Connected to MongoDB");
 
+  const names = [...new Set(gifts.map((g) => g.category))];
+  await Category.deleteMany({});
+  const categories = await Category.insertMany(names.map((name) => ({ name })));
+  const categoryIds = Object.fromEntries(categories.map((c) => [c.name, c._id]));
+
+  const docs = gifts.map(({ category, ...rest }) => ({
+    ...rest,
+    category: categoryIds[category]
+  }));
+await Review.deleteMany({});
   const removed = await Gift.deleteMany({});
   console.log(`Removed ${removed.deletedCount} old gift(s)`);
 
-  const inserted = await Gift.insertMany(gifts);
-  console.log(`Inserted ${inserted.length} gift(s)`);
+  const inserted = await Gift.insertMany(docs);
+  console.log(`Inserted ${categories.length} categories and ${inserted.length} gift(s)`);
 }
 
 seed()
@@ -38,6 +50,6 @@ seed()
   })
   .catch(async (error) => {
     console.error("Seeding failed:", error.message);
-    await mongoose.disconnect().catch(() => {});
+    await mongoose.disconnect().catch(() => { });
     process.exit(1);
   });
