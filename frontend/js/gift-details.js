@@ -79,7 +79,7 @@
       const item = document.createElement("article");
       item.className = "details-review";
       const head = document.createElement("strong");
-      head.textContent = `${review.user ? review.user.name : "User"} - ${review.rating}/5`;
+      head.textContent = `${review.user ? review.user.fullName : "User"} - ${review.rating}/5`;
       const text = document.createElement("p");
       text.textContent = review.comment || "";
       item.append(head, text);

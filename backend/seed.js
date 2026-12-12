@@ -13,6 +13,7 @@ require("dotenv").config();
 const Gift = require("./models/Gift");
 const gifts = require("./gifts");
 const Category = require("./models/Category");
+const Review = require("./models/Review");
 // Use the same variable name the server uses. MONGO_URI and MONGODB_URI are both accepted.
 const uri = process.env.MONGO_URI || process.env.MONGODB_URI;
 
@@ -33,7 +34,7 @@ async function seed() {
     ...rest,
     category: categoryIds[category]
   }));
-
+await Review.deleteMany({});
   const removed = await Gift.deleteMany({});
   console.log(`Removed ${removed.deletedCount} old gift(s)`);
 

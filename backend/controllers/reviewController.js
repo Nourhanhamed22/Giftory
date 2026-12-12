@@ -13,7 +13,7 @@ const getReviews = async (req, res) => {
     if (!gift) return res.status(404).json({ message: 'Gift not found' });
 
     const reviews = await Review.find({ gift: gift._id })
-      .populate('user', 'name')
+      .populate('user', 'fullName')
       .sort({ createdAt: -1 });
 
     const total = reviews.reduce((sum, review) => sum + review.rating, 0);
@@ -41,7 +41,7 @@ const addReview = async (req, res) => {
     if (!gift) return res.status(404).json({ message: 'Gift not found' });
 
     const review = await Review.create({
-      user: req.user._id,
+      user: req.user.id,
       gift: gift._id,
       rating: value,
       comment
