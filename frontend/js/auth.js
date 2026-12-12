@@ -91,14 +91,32 @@ async function sendRequest(path, payload) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload)
   });
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.error || "Something went wrong");
+
+  // The server may return a non-JSON body (for example a proxy error page).
+  let data = {};
+  try {
+    data = await response.json();
+  } catch (parseError) {
+    data = {};
   }
+
+  if (!response.ok) {
+    // Most API errors use "error". The rate limiter uses "message".
+    const text = data.error || data.message;
+    if (text) {
+      throw new Error(text);
+    }
+    if (response.status === 429) {
+      throw new Error("Too many attempts. Please try again later.");
+    }
+    throw new Error("Something went wrong. Please try again.");
+  }
+
   return data;
 }
 
 function getErrorText(error) {
+  // fetch() throws a TypeError when the server cannot be reached.
   if (error instanceof TypeError) {
     return "Cannot reach the server. Please try again later.";
   }
