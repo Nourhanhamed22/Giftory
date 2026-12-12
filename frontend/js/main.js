@@ -1,3 +1,14 @@
+// Escapes text before it is placed inside innerHTML.
+// It turns the characters & < > " ' into safe text, so the browser
+// shows them as text and never runs them as HTML or JavaScript.
+window.escapeHtml = (value) =>
+  String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+
 const navToggle = document.getElementById("nav-toggle");
 const mainNav = document.getElementById("main-nav");
 

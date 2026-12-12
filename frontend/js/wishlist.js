@@ -10,8 +10,9 @@
 
   let savedGifts = [];
 
+  // Every value is escaped before it goes into innerHTML (prevents XSS).
   const showState = (text, isError) => {
-    grid.innerHTML = `<p class="state-message${isError ? " state-error" : ""}">${text}</p>`;
+    grid.innerHTML = `<p class="state-message${isError ? " state-error" : ""}">${escapeHtml(text)}</p>`;
   };
 
   const showEmpty = () => {
@@ -28,19 +29,23 @@
       </div>`;
   };
 
-  const cardTemplate = (gift) => `
+  const cardTemplate = (gift) => {
+    const name = escapeHtml(gift.name);
+
+    return `
     <article class="gift-card">
       <div class="gift-card-media">
-        <img src="../images/${gift.image}" alt="${gift.name}" loading="lazy">
-        <button type="button" class="wishlist-btn is-active" data-id="${gift.id}" aria-label="Remove ${gift.name} from wishlist" aria-pressed="true">${heartIcon}</button>
+        <img src="../images/${escapeHtml(gift.image)}" alt="${name}" loading="lazy">
+        <button type="button" class="wishlist-btn is-active" data-id="${escapeHtml(gift.id)}" aria-label="Remove ${name} from wishlist" aria-pressed="true">${heartIcon}</button>
       </div>
       <div class="gift-card-body">
-        <span class="gift-tag">${pretty(gift.occasions[0])}</span>
-        <h3>${gift.name}</h3>
-        <p class="gift-price">${formatPrice(gift.price)}</p>
-        <a href="gift-details.html?id=${gift.id}" class="btn btn-outline btn-sm">View details</a>
+        <span class="gift-tag">${escapeHtml(pretty(gift.occasions[0]))}</span>
+        <h3>${name}</h3>
+        <p class="gift-price">${escapeHtml(formatPrice(gift.price))}</p>
+        <a href="gift-details.html?id=${encodeURIComponent(gift.id)}" class="btn btn-outline btn-sm">View details</a>
       </div>
     </article>`;
+  };
 
   const render = () => {
     if (savedGifts.length === 0) {
