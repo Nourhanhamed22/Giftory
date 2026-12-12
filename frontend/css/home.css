@@ -211,6 +211,7 @@
   flex-basis: 100%;
   text-align: left;
 }
+
 .form-message {
   margin-top: 12px;
   font-size: 0.95rem;
@@ -253,6 +254,7 @@
 }
 
 @media (max-width: 600px) {
+
   .finder-form,
   .recipient-grid,
   .steps-grid {
@@ -262,4 +264,13 @@
   .hero {
     padding-top: 40px;
   }
+}
+
+.wishlist-btn.is-active {
+  background: var(--pink);
+  color: var(--berry);
+}
+
+.wishlist-btn.is-active svg {
+  fill: var(--berry);
 }

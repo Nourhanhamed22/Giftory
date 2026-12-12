@@ -17,12 +17,12 @@ const parseBudget = (value) => {
 
 const getGifts = async (req, res) => {
   try {
-    const { recipient, occasion, budget, search } = req.query;
-    if (![recipient, occasion, budget, search].every(isText)) {
+    const { recipient, occasion, budget, search, featured } = req.query;
+    if (![recipient, occasion, budget, search, featured].every(isText)) {
       return res.status(400).json({ message: 'Invalid query' });
     }
-
     const filter = {};
+    if (featured === 'true') filter.featured = true;
 
     if (recipient) filter.recipients = recipient;
     if (occasion) filter.occasions = occasion;

@@ -1,6 +1,6 @@
+
 (() => {
-  const API_URL = "http://localhost:5000/api/v1";
-  const WISHLIST_KEY = "wishlist";
+  const API_URL = window.GIFTORY_CONFIG.API_BASE_URL;
   const form = document.getElementById("gifts-toolbar");
   const grid = document.getElementById("gifts-grid");
   const count = document.getElementById("gifts-count");
@@ -8,13 +8,14 @@
   const recipientSelect = document.getElementById("gifts-recipient");
   const occasionSelect = document.getElementById("gifts-occasion");
   const budgetSelect = document.getElementById("gifts-budget");
+
   let allGifts = [];
+  let savedIds = [];
 
   const heartIcon = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" /></svg>`;
 
-  const readWishlist = () => JSON.parse(localStorage.getItem(WISHLIST_KEY) || "[]");
-  const writeWishlist = (ids) => localStorage.setItem(WISHLIST_KEY, JSON.stringify(ids));
-  const pretty = (value) => value.charAt(0).toUpperCase() + value.slice(1).replace("-", " ");
+  const pretty = (value) =>
+    value.charAt(0).toUpperCase() + value.slice(1).replace("-", " ");
 
   const showState = (text, isError) => {
     grid.innerHTML = `<p class="state-message${isError ? " state-error" : ""}">${text}</p>`;
@@ -23,16 +24,28 @@
   const parseBudget = (value) => {
     const numbers = value.match(/\d+/g);
     if (!numbers) return { min: 0, max: Infinity };
-    return { min: Number(numbers[0]), max: numbers[1] ? Number(numbers[1]) : Infinity };
+    return {
+      min: Number(numbers[0]),
+      max: numbers[1] ? Number(numbers[1]) : Infinity
+    };
   };
 
   const cardTemplate = (gift) => {
-    const saved = readWishlist().includes(gift.id);
+    const saved = savedIds.includes(gift.id);
+
     return `
       <article class="gift-card">
         <div class="gift-card-media">
           <img src="../images/${gift.image}" alt="${gift.name}" loading="lazy">
-          <button type="button" class="wishlist-btn${saved ? " is-active" : ""}" data-id="${gift.id}" aria-label="Add to wishlist" aria-pressed="${saved}">${heartIcon}</button>
+          <button
+            type="button"
+            class="wishlist-btn${saved ? " is-active" : ""}"
+            data-id="${gift.id}"
+            aria-label="${saved ? "Remove from" : "Add to"} wishlist"
+            aria-pressed="${saved}"
+          >
+            ${heartIcon}
+          </button>
         </div>
         <div class="gift-card-body">
           <span class="gift-tag">${pretty(gift.occasions[0])}</span>
@@ -45,10 +58,12 @@
 
   const renderGifts = (list) => {
     count.textContent = `${list.length} gift${list.length === 1 ? "" : "s"}`;
+
     if (list.length === 0) {
       showState("No gifts match your filters", false);
       return;
     }
+
     grid.innerHTML = list.map(cardTemplate).join("");
   };
 
@@ -59,12 +74,14 @@
     const budget = parseBudget(budgetSelect.value);
 
     const result = allGifts.filter((gift) =>
-      (gift.name.toLowerCase().includes(text) || gift.description.toLowerCase().includes(text)) &&
+      (gift.name.toLowerCase().includes(text) ||
+        gift.description.toLowerCase().includes(text)) &&
       (recipient === "" || gift.recipients.includes(recipient)) &&
       (occasion === "" || gift.occasions.includes(occasion)) &&
       gift.price >= budget.min &&
       gift.price <= budget.max
     );
+
     renderGifts(result);
   };
 
@@ -77,15 +94,25 @@
 
   const loadGifts = async () => {
     const response = await fetch(`${API_URL}/gifts`);
-    if (!response.ok) throw new Error("Request failed");
+
+    if (!response.ok) {
+      throw new Error("Request failed");
+    }
+
     const result = await response.json();
     return result.data;
   };
 
   const init = async () => {
     showState("Loading gifts...", false);
+
     try {
       allGifts = await loadGifts();
+
+      savedIds = WishlistAPI.isLoggedIn()
+        ? await WishlistAPI.getIds({ redirect: false }).catch(() => [])
+        : [];
+
       fillFromQuery();
       applyFilters();
     } catch (error) {
@@ -94,7 +121,10 @@
   };
 
   form.addEventListener("input", applyFilters);
-  form.addEventListener("submit", (event) => event.preventDefault());
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+  });
 
   document.getElementById("gifts-reset").addEventListener("click", () => {
     form.reset();
@@ -102,16 +132,43 @@
     applyFilters();
   });
 
-  grid.addEventListener("click", (event) => {
+  grid.addEventListener("click", async (event) => {
     const button = event.target.closest(".wishlist-btn");
+
     if (!button) return;
+
+    if (!WishlistAPI.isLoggedIn()) {
+      WishlistAPI.goToLogin();
+      return;
+    }
+
     const id = Number(button.dataset.id);
-    const ids = readWishlist();
-    const next = ids.includes(id) ? ids.filter((item) => item !== id) : [...ids, id];
-    writeWishlist(next);
-    const isSaved = next.includes(id);
-    button.classList.toggle("is-active", isSaved);
-    button.setAttribute("aria-pressed", String(isSaved));
+    const wasSaved = savedIds.includes(id);
+
+    button.disabled = true;
+
+    try {
+      if (wasSaved) {
+        await WishlistAPI.remove(id);
+        savedIds = savedIds.filter((item) => item !== id);
+      } else {
+        await WishlistAPI.add(id);
+        savedIds.push(id);
+      }
+
+      const isSaved = savedIds.includes(id);
+
+      button.classList.toggle("is-active", isSaved);
+      button.setAttribute("aria-pressed", String(isSaved));
+      button.setAttribute(
+        "aria-label",
+        `${isSaved ? "Remove from" : "Add to"} wishlist`
+      );
+    } catch (error) {
+      alert(error.message);
+    } finally {
+      button.disabled = false;
+    }
   });
 
   init();

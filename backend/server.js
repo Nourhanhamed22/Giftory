@@ -5,6 +5,7 @@ const cors = require("cors");
 const connectDB = require("./config/db");
 const giftRoutes = require("./routes/giftRoutes");
 const authRoutes = require("./routes/authRoutes");
+const wishlistRoutes = require("./routes/wishlistRoutes");
 const protect = require("./middleware/authMiddleware");
 
 const app = express();
@@ -12,8 +13,11 @@ const PORT = process.env.PORT || 5000;
 
 app.use(cors());
 app.use(express.json());
-
 app.get("/api/v1/health", (req, res) => {
+    res.status(200).json({ status: "ok" });
+});
+
+app.get("/api/health", (req, res) => {
     res.status(200).json({ status: "ok" });
 });
 app.get("/api/v1/auth/profile", protect, (req, res) => {
@@ -25,6 +29,7 @@ app.get("/api/v1/auth/profile", protect, (req, res) => {
 
 app.use("/api/v1/gifts", giftRoutes);
 app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/wishlist", wishlistRoutes);
 
 connectDB()
     .then(() => {

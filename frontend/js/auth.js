@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:5000/api/v1";
+const API_URL = window.GIFTORY_CONFIG.API_BASE_URL;
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const loginForm = document.getElementById("login-form");
@@ -134,8 +134,25 @@ if (loginForm) {
       localStorage.setItem("user", JSON.stringify(data.user));
 
       showMessage(message, "Welcome back! Redirecting...", "success");
+      const params = new URLSearchParams(window.location.search);
+      const redirect = params.get("redirect");
+
+      const allowedPages = [
+        "index.html",
+        "wishlist.html",
+        "gifts.html",
+        "gift-details.html",
+        "gift-finder.html",
+        "results.html"
+      ];
+
+      const redirectPage = (redirect || "").split("?")[0];
+      const targetPage = allowedPages.includes(redirectPage)
+        ? redirect
+        : "index.html";
+
       setTimeout(() => {
-        window.location.href = "index.html";
+        window.location.href = targetPage;
       }, 1200);
     } catch (error) {
       showMessage(message, getErrorText(error), "failure");

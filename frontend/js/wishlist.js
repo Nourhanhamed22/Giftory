@@ -1,20 +1,10 @@
 (() => {
-  const WISHLIST_KEY = "wishlist";
   const grid = document.getElementById("wishlist-grid");
   const summary = document.getElementById("wishlist-summary");
   const clearButton = document.getElementById("wishlist-clear");
 
   const heartIcon = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" /></svg>`;
 
-  const readWishlist = () => {
-    try {
-      const ids = JSON.parse(localStorage.getItem(WISHLIST_KEY) || "[]");
-      return Array.isArray(ids) ? ids : [];
-    } catch (error) {
-      return [];
-    }
-  };
-  const writeWishlist = (ids) => localStorage.setItem(WISHLIST_KEY, JSON.stringify(ids));
   const pretty = (value) => value.charAt(0).toUpperCase() + value.slice(1).replace("-", " ");
   const formatPrice = (value) => `${value.toLocaleString("en-US")} EGP`;
 
@@ -63,33 +53,41 @@
     grid.innerHTML = savedGifts.map(cardTemplate).join("");
   };
 
-  const loadGifts = async () => GIFTS_DATA;
-
   const init = async () => {
+    if (!WishlistAPI.isLoggedIn()) {
+      WishlistAPI.goToLogin();
+      return;
+    }
     showState("Loading your wishlist...", false);
     try {
-      const allGifts = await loadGifts();
-      const ids = readWishlist();
-      savedGifts = allGifts.filter((gift) => ids.includes(gift.id));
+      savedGifts = await WishlistAPI.getGifts();
       render();
     } catch (error) {
       showState(error.message || "Something went wrong", true);
     }
   };
 
-  grid.addEventListener("click", (event) => {
+  grid.addEventListener("click", async (event) => {
     const button = event.target.closest(".wishlist-btn");
     if (!button) return;
     const id = Number(button.dataset.id);
-    writeWishlist(readWishlist().filter((item) => item !== id));
-    savedGifts = savedGifts.filter((gift) => gift.id !== id);
-    render();
+    try {
+      await WishlistAPI.remove(id);
+      savedGifts = savedGifts.filter((gift) => gift.id !== id);
+      render();
+    } catch (error) {
+      alert(error.message);
+    }
   });
 
-  clearButton.addEventListener("click", () => {
-    writeWishlist([]);
-    savedGifts = [];
-    render();
+  clearButton.addEventListener("click", async () => {
+    try {
+      await WishlistAPI.clear();
+      savedGifts = [];
+      render();
+    } catch (error) {
+      alert(error.message);
+    }
   });
 
   init();

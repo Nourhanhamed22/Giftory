@@ -7,6 +7,7 @@ const giftSchema = new mongoose.Schema(
     description: { type: String, required: true, trim: true },
     price: { type: Number, required: true, min: 0 },
     image: { type: String, required: true },
+    featured: { type: Boolean, default: false },
     category: { type: mongoose.Schema.Types.ObjectId, ref: 'Category', required: true },
     occasions: {
       type: [String],

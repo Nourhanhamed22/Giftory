@@ -1,5 +1,5 @@
 (() => {
-  const API_URL = "http://localhost:5000/api/v1";
+  const API_URL = window.GIFTORY_CONFIG.API_BASE_URL;
   const WISHLIST_KEY = "wishlist";
   const content = document.getElementById("details-content");
   const relatedSection = document.getElementById("details-related");
