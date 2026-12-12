@@ -169,3 +169,4 @@
     margin-bottom: 0;
   }
 }
+.details-review-form textarea { width: 100%; min-height: 96px; }
