@@ -33,4 +33,18 @@ const protect = (req, res, next) => {
     }
 };
 
+// Role-Based Access Control.
+// Must run after protect. Usage: authorize('admin') or authorize('staff', 'admin')
+const authorize = (...roles) => (req, res, next) => {
+    if (!req.user || !roles.includes(req.user.role)) {
+        return res.status(403).json({
+            error: 'Forbidden: you do not have permission to access this resource'
+        });
+    }
+
+    next();
+};
+
+protect.authorize = authorize;
+
 module.exports = protect;
