@@ -62,3 +62,7 @@
     grid-template-columns: 1fr;
   }
 }
+.details-reviews { padding-block: 2rem; }
+.details-review { border-bottom: 1px solid var(--line); padding-block: 0.75rem; }
+.details-review-form { display: grid; gap: 1rem; max-width: 480px; margin-top: 1.5rem; }
+.details-review-message { color: var(--text-muted); }
