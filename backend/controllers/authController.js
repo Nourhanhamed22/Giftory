@@ -1,4 +1,3 @@
-
 const User = require('../models/User');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
@@ -18,10 +17,9 @@ const generateToken = (user) => {
 // Register a new user
 const register = async (req, res) => {
     try {
-        const { fullName, email, password } = req.body;
-
+        const { fullName, email, password } = req.body || {};
         // Validate required fields
-        if (!fullName || !email || !password) {
+        if (![fullName, email, password].every((field) => typeof field === 'string' && field)) {
             return res.status(400).json({
                 error: 'Please provide full name, email, and password'
             });
@@ -93,10 +91,9 @@ const register = async (req, res) => {
 // Login an existing user
 const login = async (req, res) => {
     try {
-        const { email, password } = req.body;
-
+        const { email, password } = req.body || {};
         // Validate required fields
-        if (!email || !password) {
+        if (![email, password].every((field) => typeof field === 'string' && field)) {
             return res.status(400).json({
                 error: 'Please provide email and password'
             });
