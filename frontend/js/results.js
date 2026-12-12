@@ -37,8 +37,9 @@
     return { min: Number(numbers[0]), max: numbers[1] ? Number(numbers[1]) : Infinity };
   };
 
+  // Every value is escaped before it goes into innerHTML (prevents XSS).
   const showState = (text, isError) => {
-    grid.innerHTML = `<p class="state-message${isError ? " state-error" : ""}">${text}</p>`;
+    grid.innerHTML = `<p class="state-message${isError ? " state-error" : ""}">${escapeHtml(text)}</p>`;
   };
 
   const readCriteria = () => {
@@ -57,7 +58,7 @@
       ["Budget", criteria.budget ? BUDGET_LABELS[criteria.budget] || criteria.budget : "Any budget"]
     ];
     chips.innerHTML = items
-      .map(([label, value]) => `<li class="results-chip"><span>${label}:</span> ${value}</li>`)
+      .map(([label, value]) => `<li class="results-chip"><span>${escapeHtml(label)}:</span> ${escapeHtml(value)}</li>`)
       .join("");
   };
 
@@ -73,17 +74,19 @@
 
   const cardTemplate = (gift) => {
     const saved = readWishlist().includes(gift.id);
+    const id = escapeHtml(gift.id);
+    const name = escapeHtml(gift.name);
     return `
       <article class="gift-card">
         <div class="gift-card-media">
-          <img src="../images/${gift.image}" alt="${gift.name}" loading="lazy">
-          <button type="button" class="wishlist-btn${saved ? " is-active" : ""}" data-id="${gift.id}" aria-label="Add ${gift.name} to wishlist" aria-pressed="${saved}">${heartIcon}</button>
+          <img src="../images/${escapeHtml(gift.image)}" alt="${name}" loading="lazy">
+          <button type="button" class="wishlist-btn${saved ? " is-active" : ""}" data-id="${id}" aria-label="Add ${name} to wishlist" aria-pressed="${saved}">${heartIcon}</button>
         </div>
         <div class="gift-card-body">
-          <span class="gift-tag">${pretty(gift.occasions[0])}</span>
-          <h3>${gift.name}</h3>
-          <p class="gift-price">${formatPrice(gift.price)}</p>
-          <a href="gift-details.html?id=${gift.id}" class="btn btn-outline btn-sm">View details</a>
+          <span class="gift-tag">${escapeHtml(pretty(gift.occasions[0]))}</span>
+          <h3>${name}</h3>
+          <p class="gift-price">${escapeHtml(formatPrice(gift.price))}</p>
+          <a href="gift-details.html?id=${encodeURIComponent(gift.id)}" class="btn btn-outline btn-sm">View details</a>
         </div>
       </article>`;
   };

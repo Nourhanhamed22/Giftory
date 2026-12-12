@@ -18,40 +18,42 @@
     return next.includes(id);
   };
 
+  // Every value is escaped before it goes into innerHTML (prevents XSS).
   const showState = (text, isError) => {
-    content.innerHTML = `<p class="state-message${isError ? " state-error" : ""}">${text}</p>`;
+    content.innerHTML = `<p class="state-message${isError ? " state-error" : ""}">${escapeHtml(text)}</p>`;
   };
 
   const cardTemplate = (gift) => {
     const saved = readWishlist().includes(gift.id);
+    const name = escapeHtml(gift.name);
     return `
       <article class="gift-card">
         <div class="gift-card-media">
-          <img src="../images/${gift.image}" alt="${gift.name}" loading="lazy">
-          <button type="button" class="wishlist-btn${saved ? " is-active" : ""}" data-id="${gift.id}" aria-label="Add to wishlist" aria-pressed="${saved}">${heartIcon}</button>
+          <img src="../images/${escapeHtml(gift.image)}" alt="${name}" loading="lazy">
+          <button type="button" class="wishlist-btn${saved ? " is-active" : ""}" data-id="${escapeHtml(gift.id)}" aria-label="Add to wishlist" aria-pressed="${saved}">${heartIcon}</button>
         </div>
         <div class="gift-card-body">
-          <span class="gift-tag">${pretty(gift.occasions[0])}</span>
-          <h3>${gift.name}</h3>
-          <p class="gift-price">${gift.price.toLocaleString("en-US")} EGP</p>
-          <a href="gift-details.html?id=${gift.id}" class="btn btn-outline btn-sm">View details</a>
+          <span class="gift-tag">${escapeHtml(pretty(gift.occasions[0]))}</span>
+          <h3>${name}</h3>
+          <p class="gift-price">${escapeHtml(gift.price.toLocaleString("en-US"))} EGP</p>
+          <a href="gift-details.html?id=${encodeURIComponent(gift.id)}" class="btn btn-outline btn-sm">View details</a>
         </div>
       </article>`;
   };
 
   const detailsTemplate = (gift) => `
     <div class="details-media">
-      <img src="../images/${gift.image}" alt="${gift.name}">
+      <img src="../images/${escapeHtml(gift.image)}" alt="${escapeHtml(gift.name)}">
     </div>
     <div class="details-info">
-      <span class="gift-tag">${gift.category}</span>
-      <h1>${gift.name}</h1>
-      <p class="gift-price">${gift.price.toLocaleString("en-US")} EGP</p>
-      <p>${gift.description}</p>
+      <span class="gift-tag">${escapeHtml(gift.category)}</span>
+      <h1>${escapeHtml(gift.name)}</h1>
+      <p class="gift-price">${escapeHtml(gift.price.toLocaleString("en-US"))} EGP</p>
+      <p>${escapeHtml(gift.description)}</p>
       <ul class="details-meta">
-        <li>Occasions: ${gift.occasions.map(pretty).join(", ")}</li>
-        <li>For: ${gift.recipients.map(pretty).join(", ")}</li>
-        <li>Interests: ${gift.interests.map(pretty).join(", ")}</li>
+        <li>Occasions: ${escapeHtml(gift.occasions.map(pretty).join(", "))}</li>
+        <li>For: ${escapeHtml(gift.recipients.map(pretty).join(", "))}</li>
+        <li>Interests: ${escapeHtml(gift.interests.map(pretty).join(", "))}</li>
       </ul>
       <button type="button" class="btn" id="details-wishlist"></button>
     </div>`;

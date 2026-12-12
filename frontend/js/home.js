@@ -1,4 +1,3 @@
-
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const finderForm = document.getElementById("finder-form");
@@ -20,19 +19,21 @@ const pretty = (value) =>
 
 // Featured Gifts
 
+// Every value is escaped before it goes into innerHTML (prevents XSS).
 const cardTemplate = (gift) => {
   const saved = savedIds.includes(gift.id);
-  const occasion = pretty(gift.occasions?.[0]);
+  const occasion = escapeHtml(pretty(gift.occasions?.[0]));
+  const name = escapeHtml(gift.name);
 
   return `
     <article class="gift-card">
       <div class="gift-card-media">
-        <img src="../images/${gift.image}" alt="${gift.name}" loading="lazy">
+        <img src="../images/${escapeHtml(gift.image)}" alt="${name}" loading="lazy">
 
         <button
           type="button"
           class="wishlist-btn${saved ? " is-active" : ""}"
-          data-id="${gift.id}"
+          data-id="${escapeHtml(gift.id)}"
           aria-label="Add to wishlist"
           aria-pressed="${saved}"
         >
@@ -42,9 +43,9 @@ const cardTemplate = (gift) => {
 
       <div class="gift-card-body">
         <span class="gift-tag">${occasion}</span>
-        <h3>${gift.name}</h3>
-        <p class="gift-price">${gift.price.toLocaleString("en-US")} EGP</p>
-        <a href="gift-details.html?id=${gift.id}" class="btn btn-outline btn-sm">
+        <h3>${name}</h3>
+        <p class="gift-price">${escapeHtml(gift.price.toLocaleString("en-US"))} EGP</p>
+        <a href="gift-details.html?id=${encodeURIComponent(gift.id)}" class="btn btn-outline btn-sm">
           View details
         </a>
       </div>
@@ -86,7 +87,7 @@ const loadFeaturedGifts = async () => {
   } catch (error) {
     featuredGrid.innerHTML = `
       <p class="state-message state-error">
-        ${error.message || "Something went wrong while loading gifts."}
+        ${escapeHtml(error.message || "Something went wrong while loading gifts.")}
       </p>
     `;
   }

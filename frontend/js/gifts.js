@@ -1,4 +1,3 @@
-
 (() => {
   const API_URL = window.GIFTORY_CONFIG.API_BASE_URL;
   const form = document.getElementById("gifts-toolbar");
@@ -17,8 +16,9 @@
   const pretty = (value) =>
     value.charAt(0).toUpperCase() + value.slice(1).replace("-", " ");
 
+  // Every value is escaped before it goes into innerHTML (prevents XSS).
   const showState = (text, isError) => {
-    grid.innerHTML = `<p class="state-message${isError ? " state-error" : ""}">${text}</p>`;
+    grid.innerHTML = `<p class="state-message${isError ? " state-error" : ""}">${escapeHtml(text)}</p>`;
   };
 
   const parseBudget = (value) => {
@@ -32,15 +32,16 @@
 
   const cardTemplate = (gift) => {
     const saved = savedIds.includes(gift.id);
+    const name = escapeHtml(gift.name);
 
     return `
       <article class="gift-card">
         <div class="gift-card-media">
-          <img src="../images/${gift.image}" alt="${gift.name}" loading="lazy">
+          <img src="../images/${escapeHtml(gift.image)}" alt="${name}" loading="lazy">
           <button
             type="button"
             class="wishlist-btn${saved ? " is-active" : ""}"
-            data-id="${gift.id}"
+            data-id="${escapeHtml(gift.id)}"
             aria-label="${saved ? "Remove from" : "Add to"} wishlist"
             aria-pressed="${saved}"
           >
@@ -48,10 +49,10 @@
           </button>
         </div>
         <div class="gift-card-body">
-          <span class="gift-tag">${pretty(gift.occasions[0])}</span>
-          <h3>${gift.name}</h3>
-          <p class="gift-price">${gift.price.toLocaleString("en-US")} EGP</p>
-          <a href="gift-details.html?id=${gift.id}" class="btn btn-outline btn-sm">View details</a>
+          <span class="gift-tag">${escapeHtml(pretty(gift.occasions[0]))}</span>
+          <h3>${name}</h3>
+          <p class="gift-price">${escapeHtml(gift.price.toLocaleString("en-US"))} EGP</p>
+          <a href="gift-details.html?id=${encodeURIComponent(gift.id)}" class="btn btn-outline btn-sm">View details</a>
         </div>
       </article>`;
   };
