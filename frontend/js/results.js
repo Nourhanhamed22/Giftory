@@ -128,7 +128,15 @@
     render();
   };
 
-  const loadGifts = async () => GIFTS_DATA;
+  const loadGifts = async () => {
+  const params = new URLSearchParams(window.location.search);
+  const hasCriteria = ["recipient", "occasion", "budget", "interest"].some((key) => params.get(key));
+  const path = hasCriteria ? `/gifts/recommend?${params.toString()}` : "/gifts";
+  const response = await fetch(`${window.GIFTORY_CONFIG.API_BASE_URL}${path}`);
+  if (!response.ok) throw new Error("Could not load gifts");
+  const body = await response.json();
+  return body.data;
+};
 
   const init = async () => {
     readCriteria();
