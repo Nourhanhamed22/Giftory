@@ -1,0 +1,761 @@
+openapi: 3.0.3
+info:
+  title: Giftory API
+  version: 1.0.0
+  description: REST API for the Giftory gift-finder website.
+servers:
+  - url: https://giftory-website.vercel.app/api/v1
+    description: Live
+  - url: http://localhost:5000/api/v1
+    description: Local
+tags:
+  - name: Health
+  - name: Gifts
+  - name: Reviews
+  - name: Auth
+  - name: Wishlist
+  - name: QuizResults
+  - name: Admin
+paths:
+  /health:
+    get:
+      tags: [Health]
+      summary: Server health check
+      responses:
+        '200':
+          description: Server is running
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+  /gifts:
+    get:
+      tags: [Gifts]
+      summary: List gifts with optional filters
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: recipient
+          in: query
+          schema:
+            $ref: '#/components/schemas/Recipient'
+        - name: occasion
+          in: query
+          schema:
+            $ref: '#/components/schemas/Occasion'
+        - name: budget
+          in: query
+          description: Price range such as 0-500, 500-1000, 1000-2000 or 2000-up
+          schema:
+            type: string
+            example: 0-500
+        - name: featured
+          in: query
+          schema:
+            type: boolean
+      responses:
+        '200':
+          description: List of gifts sorted by id
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  count:
+                    type: integer
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Gift'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /gifts/recommend:
+    get:
+      tags: [Gifts]
+      summary: Recommend gifts ranked by match score
+      description: >
+        Each gift gets points for matching the answers (recipient 3, occasion 3,
+        interest 2, budget 2). Gifts with score 0 are excluded. Results are sorted
+        by score (highest first), ties by id. At least one parameter is required.
+      parameters:
+        - name: recipient
+          in: query
+          schema:
+            $ref: '#/components/schemas/Recipient'
+        - name: occasion
+          in: query
+          schema:
+            $ref: '#/components/schemas/Occasion'
+        - name: budget
+          in: query
+          schema:
+            type: string
+            example: 0-500
+        - name: interest
+          in: query
+          schema:
+            type: string
+            example: beauty
+      responses:
+        '200':
+          description: Gifts with their match score
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  count:
+                    type: integer
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/GiftWithScore'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /gifts/{id}:
+    get:
+      tags: [Gifts]
+      summary: Get one gift by its numeric id
+      parameters:
+        - $ref: '#/components/parameters/GiftId'
+      responses:
+        '200':
+          description: The gift
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Gift'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /gifts/{id}/reviews:
+    get:
+      tags: [Reviews]
+      summary: List reviews of a gift
+      parameters:
+        - $ref: '#/components/parameters/GiftId'
+      responses:
+        '200':
+          description: Reviews with the average rating
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  count:
+                    type: integer
+                  average:
+                    type: number
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Review'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    post:
+      tags: [Reviews]
+      summary: Add a review (one per user per gift)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/GiftId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [rating]
+              properties:
+                rating:
+                  type: integer
+                  minimum: 1
+                  maximum: 5
+                comment:
+                  type: string
+                  maxLength: 500
+      responses:
+        '201':
+          description: Review created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Review'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: The user already reviewed this gift
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /auth/register:
+    post:
+      tags: [Auth]
+      summary: Create a new account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [fullName, email, password]
+              properties:
+                fullName:
+                  type: string
+                  minLength: 3
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  minLength: 8
+      responses:
+        '201':
+          description: Account created (log in to get a token)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '409':
+          description: Email is already registered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorField'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerErrorField'
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Log in and get a JWT token (valid 7 days)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  token:
+                    type: string
+                  user:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                      fullName:
+                        type: string
+                      email:
+                        type: string
+                      role:
+                        type: string
+                        enum: [user, staff, admin]
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/ServerErrorField'
+  /wishlist:
+    get:
+      tags: [Wishlist]
+      summary: Get the saved gifts of the current user
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Full gift objects in the order they were added
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  count:
+                    type: integer
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/WishlistGift'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/ServerErrorField'
+    post:
+      tags: [Wishlist]
+      summary: Add a gift to the wishlist
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [giftId]
+              properties:
+                giftId:
+                  type: integer
+                  minimum: 1
+                  description: Numeric Gift.id
+      responses:
+        '200':
+          description: Gift was already in the wishlist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WishlistResult'
+        '201':
+          description: Gift added
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WishlistResult'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '500':
+          $ref: '#/components/responses/ServerErrorField'
+    delete:
+      tags: [Wishlist]
+      summary: Remove every gift from the wishlist
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Wishlist cleared
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WishlistResult'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/ServerErrorField'
+  /wishlist/{id}:
+    delete:
+      tags: [Wishlist]
+      summary: Remove one gift from the wishlist
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/GiftId'
+      responses:
+        '200':
+          description: Gift removed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WishlistResult'
+        '400':
+          $ref: '#/components/responses/BadRequestError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFoundError'
+        '500':
+          $ref: '#/components/responses/ServerErrorField'
+  /auth/profile:
+    get:
+      tags: [Auth]
+      summary: Test a protected route
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Access granted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  user:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                      role:
+                        type: string
+                        enum: [user, staff, admin]
+                      iat:
+                        type: integer
+                      exp:
+                        type: integer
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /quiz-results:
+    get:
+      tags: [QuizResults]
+      summary: Get the last 20 Gift Finder results of the current user
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Saved quiz results, newest first
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  count:
+                    type: integer
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/QuizResult'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    post:
+      tags: [QuizResults]
+      summary: Save the Gift Finder answers of the current user
+      description: At least one answer is required.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                recipient:
+                  $ref: '#/components/schemas/Recipient'
+                occasion:
+                  $ref: '#/components/schemas/Occasion'
+                budget:
+                  type: string
+                  enum: ['0-500', '500-1000', '1000-2000', '2000-up']
+                interest:
+                  type: string
+                  maxLength: 30
+      responses:
+        '201':
+          description: Quiz result saved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/QuizResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /admin/users:
+    get:
+      tags: [Admin]
+      summary: List users (admin only)
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: All users, newest first (the password is never returned)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  count:
+                    type: integer
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/User'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: The user is not an admin
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorField'
+        '500':
+          $ref: '#/components/responses/ServerErrorField'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    GiftId:
+      name: id
+      in: path
+      required: true
+      description: Numeric Gift.id
+      schema:
+        type: integer
+        example: 3
+  schemas:
+    Recipient:
+      type: string
+      enum: [her, him, mother, father, kids, friend]
+    Occasion:
+      type: string
+      enum: [birthday, anniversary, graduation, wedding, thank-you]
+    Error:
+      type: object
+      properties:
+        message:
+          type: string
+          example: Invalid query
+    Gift:
+      type: object
+      properties:
+        _id:
+          type: string
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        image:
+          type: string
+        featured:
+          type: boolean
+        category:
+          type: object
+          properties:
+            _id:
+              type: string
+            name:
+              type: string
+        occasions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Occasion'
+        interests:
+          type: array
+          items:
+            type: string
+        recipients:
+          type: array
+          items:
+            $ref: '#/components/schemas/Recipient'
+    GiftWithScore:
+      allOf:
+        - $ref: '#/components/schemas/Gift'
+        - type: object
+          properties:
+            score:
+              type: integer
+              example: 10
+    Review:
+      type: object
+      properties:
+        _id:
+          type: string
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        comment:
+          type: string
+        user:
+          type: object
+          properties:
+            fullName:
+              type: string
+        createdAt:
+          type: string
+          format: date-time
+    User:
+      type: object
+      properties:
+        _id:
+          type: string
+        fullName:
+          type: string
+        email:
+          type: string
+          format: email
+        role:
+          type: string
+          enum: [user, staff, admin]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    QuizResult:
+      type: object
+      properties:
+        _id:
+          type: string
+        user:
+          type: string
+        recipient:
+          $ref: '#/components/schemas/Recipient'
+        occasion:
+          $ref: '#/components/schemas/Occasion'
+        budget:
+          type: string
+          enum: ['0-500', '500-1000', '1000-2000', '2000-up']
+        interest:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    ErrorField:
+      type: object
+      properties:
+        error:
+          type: string
+    Message:
+      type: object
+      properties:
+        message:
+          type: string
+    WishlistResult:
+      type: object
+      properties:
+        message:
+          type: string
+        giftIds:
+          type: array
+          items:
+            type: integer
+    WishlistGift:
+      type: object
+      properties:
+        _id:
+          type: string
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        image:
+          type: string
+        featured:
+          type: boolean
+        category:
+          type: string
+        occasions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Occasion'
+        interests:
+          type: array
+          items:
+            type: string
+        recipients:
+          type: array
+          items:
+            $ref: '#/components/schemas/Recipient'
+  responses:
+    BadRequest:
+      description: Invalid input
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unauthorized:
+      description: Missing or invalid token, or wrong credentials
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+    NotFound:
+      description: Not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    TooManyRequests:
+      description: Rate limit exceeded
+    ServerError:
+      description: Server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    BadRequestError:
+      description: Invalid input
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorField'
+    NotFoundError:
+      description: Not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorField'
+    ServerErrorField:
+      description: Server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorField'
