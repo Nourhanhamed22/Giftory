@@ -172,12 +172,23 @@ erDiagram
         date createdAt
         date updatedAt
     }
+    QUIZRESULTS {
+        ObjectId _id PK
+        ObjectId user FK
+        string recipient
+        string occasion
+        string budget
+        string interest
+        date createdAt
+        date updatedAt
+    }
 
     CATEGORIES ||--o{ GIFTS : "has"
     USERS ||--o{ REVIEWS : "writes"
     GIFTS ||--o{ REVIEWS : "receives"
     USERS ||--o| WISHLISTS : "owns"
     WISHLISTS }o--o{ GIFTS : "saves (by numeric id)"
+    USERS ||--o{ QUIZRESULTS : "takes"
 ```
 
 ![ERD](docs/erd.png)
