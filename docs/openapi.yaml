@@ -424,6 +424,16 @@ paths:
                     type: string
                   user:
                     type: object
+                    properties:
+                      id:
+                        type: string
+                      role:
+                        type: string
+                        enum: [user, staff, admin]
+                      iat:
+                        type: integer
+                      exp:
+                        type: integer
         '401':
           $ref: '#/components/responses/Unauthorized'
   /quiz-results:
@@ -497,11 +507,18 @@ paths:
         - bearerAuth: []
       responses:
         '200':
-          description: List of users
+          description: All users, newest first (the password is never returned)
           content:
             application/json:
               schema:
                 type: object
+                properties:
+                  count:
+                    type: integer
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/User'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -510,6 +527,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorField'
+        '500':
+          $ref: '#/components/responses/ServerErrorField'
 components:
   securitySchemes:
     bearerAuth:
@@ -599,6 +618,25 @@ components:
             fullName:
               type: string
         createdAt:
+          type: string
+          format: date-time
+    User:
+      type: object
+      properties:
+        _id:
+          type: string
+        fullName:
+          type: string
+        email:
+          type: string
+          format: email
+        role:
+          type: string
+          enum: [user, staff, admin]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
           type: string
           format: date-time
     QuizResult:
