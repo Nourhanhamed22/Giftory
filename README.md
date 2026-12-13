@@ -122,22 +122,9 @@ Authorization: Bearer <token>
 
 - Never commit `.env` or `node_modules`.
 - Only run `npm run seed` after telling the team.
-- ## Database Design
-- ---
-config:
-  theme: base
-  themeVariables:
-    background: '#ffffff'
-    primaryColor: '#ffffff'
-    primaryTextColor: '#000000'
-    primaryBorderColor: '#000000'
-    secondaryColor: '#ffffff'
-    tertiaryColor: '#ffffff'
-    lineColor: '#000000'
-    textColor: '#000000'
-    attributeBackgroundColorOdd: '#ffffff'
-    attributeBackgroundColorEven: '#ffffff'
----
+## Database Design
+
+```mermaid
 erDiagram
     USERS {
         ObjectId _id PK
@@ -191,3 +178,6 @@ erDiagram
     GIFTS ||--o{ REVIEWS : "receives"
     USERS ||--o| WISHLISTS : "owns"
     WISHLISTS }o--o{ GIFTS : "saves (by numeric id)"
+```
+
+![ERD](docs/erd.png)
