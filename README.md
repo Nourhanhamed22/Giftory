@@ -180,4 +180,4 @@ erDiagram
     WISHLISTS }o--o{ GIFTS : "saves (by numeric id)"
 ```
 
-![ERD](docs/erd.png)
+
