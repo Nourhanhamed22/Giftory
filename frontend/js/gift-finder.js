@@ -58,11 +58,22 @@
       </div>`;
   };
 
-  const goToResults = () => {
+   const goToResults = () => {
     const params = new URLSearchParams();
     Object.entries(answers).forEach(([key, value]) => {
       if (value !== "") params.set(key, value);
     });
+
+    const token = localStorage.getItem("token");
+    if (token && params.toString()) {
+      fetch(`${window.GIFTORY_CONFIG.API_BASE_URL}/quiz-results`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify(Object.fromEntries(params)),
+        keepalive: true
+      }).catch(() => {});
+    }
+
     window.location.href = `${RESULTS_PAGE}?${params.toString()}`;
   };
 

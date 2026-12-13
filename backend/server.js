@@ -7,6 +7,7 @@ const connectDB = require("./config/db");
 const giftRoutes = require("./routes/giftRoutes");
 const authRoutes = require("./routes/authRoutes");
 const wishlistRoutes = require("./routes/wishlistRoutes");
+const quizResultRoutes = require("./routes/quizResultRoutes");
 const adminRoutes = require("./routes/adminRoutes");
 const protect = require("./middleware/authMiddleware");
 const { sanitize, apiLimiter } = require("./middleware/securityMiddleware");
@@ -56,6 +57,7 @@ app.get("/api/v1/auth/profile", protect, (req, res) => {
 app.use("/api/v1/gifts", giftRoutes);
 app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/wishlist", wishlistRoutes);
+app.use("/api/v1/quiz-results", quizResultRoutes);
 app.use("/api/v1/admin", adminRoutes);
 
 // Must stay after all routes: 404 for unknown routes, then the error handler.
