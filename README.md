@@ -203,7 +203,23 @@ GitHub Actions (`.github/workflows/ci.yml`) runs on every push and pull request 
 
 - Never commit `.env` or `node_modules`.
 - Only run `npm run seed` after telling the team, and never against the production database.
+## Screenshots
 
+| Home | Gifts |
+|---|---|
+| ![Home](docs/screenshots/home.png) | ![Gifts](docs/screenshots/gifts.png) |
+
+| Gift Details | Gift Finder |
+|---|---|
+| ![Gift Details](docs/screenshots/gift-details.png) | ![Gift Finder](docs/screenshots/gift-finder.png) |
+
+| Results | Wishlist |
+|---|---|
+| ![Results](docs/screenshots/results.png) | ![Wishlist](docs/screenshots/wishlist.png) |
+
+| Login |
+|---|
+| ![Login](docs/screenshots/login.png) |
 ## Database Design
 
 ```mermaid
