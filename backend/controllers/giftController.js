@@ -14,6 +14,18 @@ const parseBudget = (value) => {
   const [min, max] = parts;
   return { min: Number(min), max: max === 'up' ? null : Number(max) };
 };
+const WEIGHTS = { recipient: 3, occasion: 3, interest: 2, budget: 2 };
+
+const scoreGift = (gift, { recipient, occasion, interest, min, max }) => {
+  let score = 0;
+  if (recipient && gift.recipients.includes(recipient)) score += WEIGHTS.recipient;
+  if (occasion && gift.occasions.includes(occasion)) score += WEIGHTS.occasion;
+  if (interest && gift.interests.includes(interest)) score += WEIGHTS.interest;
+  if (min !== null && gift.price >= min && (max === null || gift.price <= max)) {
+    score += WEIGHTS.budget;
+  }
+  return score;
+};
 
 const getGifts = async (req, res) => {
   try {
@@ -71,5 +83,44 @@ const getGiftById = async (req, res) => {
     res.status(500).json({ message: 'Server error while loading the gift' });
   }
 };
+const recommendGifts = async (req, res) => {
+  try {
+    const { recipient, occasion, budget, interest } = req.query;
+    if (![recipient, occasion, budget, interest].every(isText)) {
+      return res.status(400).json({ message: 'Invalid query' });
+    }
 
-module.exports = { getGifts, getGiftById };
+    let min = null;
+    let max = null;
+    if (budget) {
+      const parsed = parseBudget(budget);
+      if (
+        !Number.isFinite(parsed.min) ||
+        parsed.min < 0 ||
+        (parsed.max !== null && (!Number.isFinite(parsed.max) || parsed.max < 0 || parsed.min > parsed.max))
+      ) {
+        return res.status(400).json({ message: 'Invalid budget value' });
+      }
+      min = parsed.min;
+      max = parsed.max;
+    }
+
+    if (!recipient && !occasion && !interest && !budget) {
+      return res.status(400).json({ message: 'Provide at least one of: recipient, occasion, budget, interest' });
+    }
+
+    const gifts = await Gift.find().populate('category', 'name');
+    const criteria = { recipient, occasion, interest, min, max };
+
+    const data = gifts
+      .map((gift) => ({ gift, score: scoreGift(gift, criteria) }))
+      .filter((item) => item.score > 0)
+      .sort((a, b) => b.score - a.score || a.gift.id - b.gift.id)
+      .map(({ gift, score }) => ({ ...gift.toObject(), score }));
+
+    res.status(200).json({ count: data.length, data });
+  } catch (error) {
+    res.status(500).json({ message: 'Server error while loading recommendations' });
+  }
+};
+module.exports = { getGifts, getGiftById, recommendGifts };
