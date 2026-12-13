@@ -14,9 +14,25 @@ const { sanitize, apiLimiter } = require("./middleware/securityMiddleware");
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+// Only these websites may call the API from a browser.
+// On Vercel set CORS_ORIGINS to a comma separated list of origins.
+const allowedOrigins = (
+    process.env.CORS_ORIGINS ||
+    "https://giftory-frontend.vercel.app,http://127.0.0.1:5500,http://localhost:5500"
+)
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+
 app.set("trust proxy", 1);
 app.use(helmet());
-app.use(cors());
+app.use(cors({
+    origin(origin, callback) {
+        // Requests without an Origin header (curl, same-origin, server to server) are allowed.
+        // Any other site gets no CORS headers, so the browser blocks it.
+        callback(null, !origin || allowedOrigins.includes(origin));
+    }
+}));
 app.use("/api", apiLimiter);
 app.use(express.json());
 app.use(sanitize);
