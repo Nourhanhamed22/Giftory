@@ -10,6 +10,7 @@ const wishlistRoutes = require("./routes/wishlistRoutes");
 const adminRoutes = require("./routes/adminRoutes");
 const protect = require("./middleware/authMiddleware");
 const { sanitize, apiLimiter } = require("./middleware/securityMiddleware");
+const { notFound, errorHandler } = require("./middleware/errorHandler");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -56,6 +57,10 @@ app.use("/api/v1/gifts", giftRoutes);
 app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/wishlist", wishlistRoutes);
 app.use("/api/v1/admin", adminRoutes);
+
+// Must stay after all routes: 404 for unknown routes, then the error handler.
+app.use(notFound);
+app.use(errorHandler);
 
 connectDB()
     .then(() => {
