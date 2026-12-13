@@ -19,10 +19,14 @@ const cleanKeys = (value) => {
     return value;
 };
 
+const skipLimit = () =>
+    process.env.DISABLE_RATE_LIMIT === "true" && process.env.NODE_ENV !== "production";
+
 const createLimiter = (windowMs, limit, message) =>
     rateLimit({
         windowMs,
         limit,
+        skip: skipLimit,
         standardHeaders: "draft-8",
         legacyHeaders: false,
         message: { message }
