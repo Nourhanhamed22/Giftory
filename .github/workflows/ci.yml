@@ -31,3 +31,4 @@ jobs:
         run: npm test --if-present
         env:
           NODE_ENV: test
+          DISABLE_RATE_LIMIT: "true"
