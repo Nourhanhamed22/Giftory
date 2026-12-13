@@ -122,3 +122,72 @@ Authorization: Bearer <token>
 
 - Never commit `.env` or `node_modules`.
 - Only run `npm run seed` after telling the team.
+- ## Database Design
+- ---
+config:
+  theme: base
+  themeVariables:
+    background: '#ffffff'
+    primaryColor: '#ffffff'
+    primaryTextColor: '#000000'
+    primaryBorderColor: '#000000'
+    secondaryColor: '#ffffff'
+    tertiaryColor: '#ffffff'
+    lineColor: '#000000'
+    textColor: '#000000'
+    attributeBackgroundColorOdd: '#ffffff'
+    attributeBackgroundColorEven: '#ffffff'
+---
+erDiagram
+    USERS {
+        ObjectId _id PK
+        string fullName
+        string email UK
+        string password
+        string role "user | staff | admin"
+        date createdAt
+        date updatedAt
+    }
+    CATEGORIES {
+        ObjectId _id PK
+        string name UK
+        date createdAt
+        date updatedAt
+    }
+    GIFTS {
+        ObjectId _id PK
+        number id UK "numeric id 1..9"
+        string name
+        string description
+        number price
+        string image
+        boolean featured
+        ObjectId category FK
+        string_array occasions
+        string_array interests
+        string_array recipients
+        date createdAt
+        date updatedAt
+    }
+    REVIEWS {
+        ObjectId _id PK
+        ObjectId user FK
+        ObjectId gift FK
+        number rating "1..5"
+        string comment "max 500"
+        date createdAt
+        date updatedAt
+    }
+    WISHLISTS {
+        ObjectId _id PK
+        ObjectId userId FK "unique"
+        number_array giftIds "numeric Gift.id values"
+        date createdAt
+        date updatedAt
+    }
+
+    CATEGORIES ||--o{ GIFTS : "has"
+    USERS ||--o{ REVIEWS : "writes"
+    GIFTS ||--o{ REVIEWS : "receives"
+    USERS ||--o| WISHLISTS : "owns"
+    WISHLISTS }o--o{ GIFTS : "saves (by numeric id)"
