@@ -14,6 +14,8 @@ tags:
   - name: Reviews
   - name: Auth
   - name: Wishlist
+  - name: QuizResults
+  - name: Admin
 paths:
   /health:
     get:
@@ -404,6 +406,110 @@ paths:
           $ref: '#/components/responses/NotFoundError'
         '500':
           $ref: '#/components/responses/ServerErrorField'
+  /auth/profile:
+    get:
+      tags: [Auth]
+      summary: Test a protected route
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Access granted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  user:
+                    type: object
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /quiz-results:
+    get:
+      tags: [QuizResults]
+      summary: Get the last 20 Gift Finder results of the current user
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Saved quiz results, newest first
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  count:
+                    type: integer
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/QuizResult'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    post:
+      tags: [QuizResults]
+      summary: Save the Gift Finder answers of the current user
+      description: At least one answer is required.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                recipient:
+                  $ref: '#/components/schemas/Recipient'
+                occasion:
+                  $ref: '#/components/schemas/Occasion'
+                budget:
+                  type: string
+                  enum: ['0-500', '500-1000', '1000-2000', '2000-up']
+                interest:
+                  type: string
+                  maxLength: 30
+      responses:
+        '201':
+          description: Quiz result saved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/QuizResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /admin/users:
+    get:
+      tags: [Admin]
+      summary: List users (admin only)
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: List of users
+          content:
+            application/json:
+              schema:
+                type: object
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: The user is not an admin
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorField'
 components:
   securitySchemes:
     bearerAuth:
@@ -493,6 +599,28 @@ components:
             fullName:
               type: string
         createdAt:
+          type: string
+          format: date-time
+    QuizResult:
+      type: object
+      properties:
+        _id:
+          type: string
+        user:
+          type: string
+        recipient:
+          $ref: '#/components/schemas/Recipient'
+        occasion:
+          $ref: '#/components/schemas/Occasion'
+        budget:
+          type: string
+          enum: ['0-500', '500-1000', '1000-2000', '2000-up']
+        interest:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
           type: string
           format: date-time
     ErrorField:
