@@ -12,11 +12,11 @@ Status: **Fixed** (merged or ready in a PR) | **Open** (still needs a fix).
 | BUG-03 | Negative budget accepted by the gifts API | Medium | giftController.js | Fixed | PR #9 |
 | BUG-04 | Gift id not validated (abc, 1.5, 0, -1) | Medium | giftController.js | Fixed | PR #7 / PR #9 |
 | BUG-05 | Results and Wishlist pages read data.js, not the API | Medium | results.js, wishlist.js | Fixed | results-wishlist branch |
-| BUG-06 | Wishlist lives in localStorage, not in the database | Medium | all pages with a heart | Fixed | Wishlist API + wishlist-api.js |
-| BUG-07 | Same innerHTML risk in gifts, gift-details and home pages | Medium | gifts.js, gift-details.js, home.js | Open | Malak / Nourhan (apply escapeHtml) |
-| BUG-08 | Stray Arabic character after the Featured heading | Low | index.html | Open | Nourhan |
+| BUG-06 | Wishlist lives in localStorage, not in the database | Medium | all pages with a heart | Partially fixed | Wishlist API + wishlist-api.js |
+| BUG-07 | Same innerHTML risk in gifts, gift-details and home pages | Medium | gifts.js, gift-details.js, home.js | Fixed | PR #20 (escapeHtml) |
+| BUG-08 | Stray Arabic character after the Featured heading | Low | index.html | Fixed | Nourhan |
 | BUG-09 | Error responses use two different keys | Low | gifts API vs auth API | Open | Team decision |
-| BUG-10 | API_URL declared in several places | Low | auth.js and page files | Open | Team decision |
+| BUG-10 | API_URL declared in several places | Low | auth.js and page files | Partially fixed | Shared frontend/js/config.js |
 | BUG-11 | gift-details.js downloads all gifts to show one | Low | gift-details.js | Open | Malak |
 
 ---
@@ -73,3 +73,11 @@ Status: **Fixed** (merged or ready in a PR) | **Open** (still needs a fix).
 
 ## BUG-11 - gift-details.js loads every gift
 - **Details:** the page calls `GET /gifts` and searches the array, although `GET /gifts/:id` exists. Works for 9 gifts, but it does not scale.
+
+## Status update (2026-12-13)
+Statuses re-checked against the code on `main`:
+- BUG-06 (partially fixed): the Wishlist page uses the API, but the hearts on the Results and Gift details pages still use localStorage.
+- BUG-07 (fixed): `escapeHtml` is used in `gifts.js`, `gift-details.js` and `home.js` (PR #20).
+- BUG-08 (fixed): no stray Arabic character is left in `index.html`.
+- BUG-10 (partially fixed): the API address now comes from one shared file, `frontend/js/config.js`; it is still assigned to `API_URL` in `auth.js`, `gifts.js` and `gift-details.js`.
+- BUG-09 and BUG-11 are still open (`gift-details.js` still calls `GET /gifts` and picks one gift from the list).
