@@ -178,10 +178,6 @@ erDiagram
     GIFTS ||--o{ REVIEWS : "receives"
     USERS ||--o| WISHLISTS : "owns"
     WISHLISTS }o--o{ GIFTS : "saves (by numeric id)"
-<<<<<<< HEAD
-```
-=======
 ```
 
-
->>>>>>> origin/main
+![ERD](docs/erd.png)
