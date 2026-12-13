@@ -45,7 +45,6 @@ Giftory/
 ├── backend/
 │   ├── config/
 │   ├── controllers/
-│   ├── data/
 │   ├── middleware/
 │   ├── models/
 │   ├── routes/
@@ -195,7 +194,7 @@ cd backend
 npm test
 ```
 
-The tests use Node.js's built-in test runner and cover the authentication controller and the error handler.
+The tests use Node.js's built-in test runner. The suite has 64 tests: 29 API integration, 12 authentication, 7 error handling, 8 quiz results and 8 recommendations. The integration tests run only when `TEST_BASE_URL` points to a server connected to a test database.
 
 GitHub Actions (`.github/workflows/ci.yml`) runs on every push and pull request to `main`: it installs the dependencies, checks the syntax of all backend files and runs `npm test`.
 
@@ -203,6 +202,37 @@ GitHub Actions (`.github/workflows/ci.yml`) runs on every push and pull request 
 
 - Never commit `.env` or `node_modules`.
 - Only run `npm run seed` after telling the team, and never against the production database.
+
+## Demo Accounts
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | ADMIN_EMAIL | ADMIN_PASSWORD |
+| Staff | STAFF_EMAIL | STAFF_PASSWORD |
+| User | user.demo@giftory.com | USER_PASSWORD |
+
+These accounts are for evaluation only.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    B[Browser] --> F["Frontend: HTML, CSS, JavaScript (Vercel)"]
+    F -->|"HTTPS REST /api/v1 + JWT"| A["Backend: Node.js, Express (Vercel)"]
+    A -->|Mongoose| D[("MongoDB Atlas")]
+```
+
+## Known Limitations
+
+- The frontend uses plain HTML, CSS and JavaScript, not a framework such as React.
+- There is no admin dashboard or charts.
+- Lists have no server-side pagination.
+- No refresh token rotation. The JWT lasts 7 days and logout only clears it from the browser.
+- The `staff` role has no dedicated features yet.
+- No WebSockets, email, file upload or third-party API integration.
+- There are no automated frontend tests.
+- The wishlist buttons on Gift Details and Results still use localStorage.
+
 ## Screenshots
 
 | Home | Gifts |
@@ -220,6 +250,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs on every push and pull request 
 | Login |
 |---|
 | ![Login](docs/screenshots/login.png) |
+
 ## Database Design
 
 ```mermaid
